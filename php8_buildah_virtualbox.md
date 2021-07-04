@@ -156,7 +156,7 @@ $ sudo service sshd restart
 - If you're in an environment where you don't want to use your `id_rsa.pub` key, you can always name the file differently when prompted during the prompts from the `ssh-keygen` command.
 - If you decide to rename the file, when you `ssh` into the VM, you will need to explicitly name the file you're using as your key:
 ```
-$ ssh -i ~/.ssh/other_key {HOST IP ADDRESS}
+$ ssh -i ~/.ssh/other_key {HOST IP ADDRESS} -p 2222
 ```
 - OR you could always setup the remote host / ssh key mapping in the `~/.ssh/config` file.  In the below file, "Host" is referring to the address of the Host that you're logging INTO (ie. the machine that is "hosting" the VM).
 ```
