@@ -12,20 +12,32 @@ Applications we'll be installing:
 
 We'll also need to install any dependencies of the above projects as well.  Luckily Buildah and Podman are already integrated with Ubuntu20.10's version of their package manager `apt`.
 
+All of the following are being executed from the console where we have SSH'd into the VM.
+
 ### Install Buildah
 ```
 $ sudo apt-get install buildah
+  << Output Suppressed >>
 ```
 ### Install Podman
 ```
 $ sudo apt-get install podman
+  << Output Suppressed >>
 ```
 ### Install Git
 ```
 $ sudo apt-get install git
+  << Output Suppressed >>
 ```
 ### Install PHP8
 ```
 $ git clone https://github.com/php/php-src.git
+  << Output Suppressed >>
+$ cd php-src
 $ git checkout PHP-8.0.8
+  << Output Suppressed >>
 ```
+
+You could of course combine the above `sudo apt-get` commands as follows `sudo apt-get -y install buildah podman git`.  I'm just trying to be more explicit in the instructions.
+
+You may notice we didn't technically "install" PHP8.  That is because those instructions sort of merge with and become part of the instructions for working with the tools we just downloaded (namely buildah), so the next section we'll begin working on creating our PHP8 container "from scratch".
