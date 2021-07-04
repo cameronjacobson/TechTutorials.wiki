@@ -10,7 +10,7 @@ Applications we'll be installing:
 3. [[Git|https://git-scm.com/]]
 3. [[PHP8|https://www.php.net/]]
 
-We'll also need to install any dependencies of the above projects as well.  Luckily Buildah and Podman are already integrated with Ubuntu20.10's version of their package manager `apt`.
+We'll also need to install any dependencies of the above projects as well.  Luckily Buildah, Podman, and Git are already integrated with Ubuntu20.10's version of their package manager `apt`.
 
 All of the following are being executed from the console where we have SSH'd into the VM.
 
