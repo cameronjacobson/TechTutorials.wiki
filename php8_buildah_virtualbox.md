@@ -160,6 +160,6 @@ $ ssh -i ~/.ssh/other_key {HOST IP ADDRESS}
 ```
 - OR you could always setup the remote host / ssh key mapping in the `~/.ssh/config` file.  In the below file, "Host" is referring to the address of the Host that you're logging INTO (ie. the machine that is "hosting" the VM).
 ```
-Host 192.168.1.2
+Host {HOST IP ADDRESS}
  IdentityFile ~/.ssh/other_key
 ```
