@@ -41,4 +41,4 @@ $ VBoxManage storageattach UBUNTU_20.10 --storagectl "SATA" --port 0 --device 0 
 Installing the Ubuntu operating system is out-of-scope, but if you're new to Headless VMs you may be wondering how you can get to the installation GUI in the first place in order to perform the installation.  The good news is it's pretty straightforward.  As was mentioned above, if you're installing VirtualBox for the first time you'll also need to ensure you're installing the appropriate version of the Extension Pack.  The extension pack is what contains the "vrde" functionality.  Since we turned this feature "on" in the above VBoxManage commands, by default when your VirtualBox virtual machine is started up it will open a socket on port 3389 in order to listen for an incoming connection from a "remote desktop" client.
 
 If your desktop is Windows, there is an app called "Remote Desktop Connection".  When you open this app you'll see a simple interface like this:
-
+![Remote Desktop Connection screenshot](https://github.com/cameronjacobson/TechTutorials/raw/main/screenshots/php8_buildah/remote_desktop_connection.png)
