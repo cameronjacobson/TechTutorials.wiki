@@ -8,4 +8,4 @@ I hope this tutorial will resonate with some of you (a) because you're curious a
 
 ### Table of Contents:
 1. [[Environment Setup|php8_buildah_env]]
-
+2. [[Application Installation|php8_buildah_install]]
