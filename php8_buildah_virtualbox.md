@@ -79,9 +79,87 @@ VirtualBox DOES have a capability to allow clipboard pasting from a remote sessi
 
 ### SSH Password Authentication
 
-At this point your Ubuntu OS should be installed, and you should be remoted in at the command prompt.  If you did install an XWindows server, go ahead and open a console window.  Here, depending on the options you selected while installing your OS, you may find that the SSH daemon isn't installed yet.  Let's do that now.
+At this point your Ubuntu OS should be installed, and you should be remoted in at the command prompt.  If you did install an XWindows server on your VM, go ahead and open a console window.  Here, depending on the options you selected while installing your OS, you may find that the SSH daemon isn't installed yet.  Let's do that now.
 
+```
+ # The daemon in question is "sshd", so let's see which package contains this binary
+$ dpkg -S sshd
+<< Output Suppressed>>
 
+ # The console output indicates we need to install the "openssh-server" package
+$ sudo apt-get install openssh-server
+<< Output Suppressed >>
+```
 
+Now that we have `sshd` we can go ahead and make sure the daemon is started `$ sudo service sshd start`.
 
+Next we need to turn on Password authentication:
+1. `$ sudo vi /etc/ssh/sshd_config`
+2. Uncomment the line `#PasswordAuthentication yes`
+3. Save the file with the new changes
+3. restart sshd `$ sudo service sshd restart`
+4. From your host (or other remote desktop) you should now be able to ssh into your VM `$ ssh vm_username@{HOST IP ADDRESS} -p 2222`.
+5. You will be prompted for the password of the user you're logging in as.
 
+### SSH Key-based Authentication
+
+Once you have enabled Password Authentication, and have ssh'd into the VM, now it's time to do a few things to enable key-based authentication.  I'm going to concentrate here on a Linux configuration.  If you're using Windows you could install [[cygwin|https://www.cygwin.com/]] and the instructions will be the same.  For now I'm leaving [[Putty|https://www.putty.org/]] as out-of-scope.
+
+1. Confirm whether your user account already has an ssh key
+2. If not, create the SSH key
+3. Copy the public Key of that public/private key pair from the HOST
+4. Paste the public key into the `authorized_keys` file on the VM.
+5. Open `/etc/ssh/sshd_config` in your text editor
+ a. DISABLE password-based authentication
+ b. ENABLE key-based authenticatio
+6. Save the file and restart your `sshd` service
+
+The following instructions require you to have a console open in both the VM (ssh session) and
+the remote machine you are ssh'ing FROM (here referred to as REMOTE):
+```
+# 1 - REMOTE CONSOLE
+$ cat ~/.ssh/id_rsa.pub
+ << Output Suppressed>>
+ # If there is output, then you can skip step #2.  '~' expands to '/home/username'
+
+# 2 - REMOTE CONSOLE
+$ ssh-keygen -t rsa
+ << Output Suppressed >>
+ # For the sake of simplicity for this tutorial it's fine to just select
+ #  defaults when prompted by just pressing <Enter>
+ #  This will create 2 files /home/username/.ssh/id_rsa and /home/username/.ssh/id_rsa.pub
+
+# 3 - REMOTE CONSOLE
+$ cat ~/.ssh/id_rsa.pub
+ << Output Suppressed >>
+ # Copy the above output into your Clipboard
+
+# 4 - VM CONSOLE
+$ vi /home/username/.ssh/authorized_keys
+ # copy the contents of /home/username/.ssh/id_rsa.pub from the REMOTE console into the above file in the VM console
+
+# 5 - VM CONSOLE
+$ sudo vi /etc/ssh/sshd_config
+ #a) Change "PasswordAuthentication yes" to "PasswordAuthentication no"
+ #b) Uncomment "#PubkeyAuthentication yes"
+
+# 6 - VM CONSOLE
+$ sudo service sshd restart
+ # You should notice now, when you try to `ssh` into the VM from the host where
+ # your public key was copied from, that you will not be prompted and will be
+ # taken immediately to a command prompt
+
+```
+
+### Other Considerations - SSH key-based authentication
+
+- If you're in an environment where you don't want to use your `id_rsa.pub` key, you can always name the file differently when prompted during the prompts from the `ssh-keygen` command.
+- If you decide to rename the file, when you `ssh` into the VM, you will need to explicitly name the file you're using as your key:
+```
+$ ssh -i ~/.ssh/other_key {HOST IP ADDRESS}
+```
+- OR you could always setup the remote host / ssh key mapping in the `~/.ssh/config` file.  In the below file, "Host" is referring to the address of the Host that you're logging INTO (ie. the machine that is "hosting" the VM).
+```
+Host 192.168.1.2
+ IdentityFile ~/.ssh/other_key
+```
