@@ -15,8 +15,9 @@ $ cd /home/username/VirtualBox/Ubuntu/UBUNTU_20.10/dvd
 $ wget https://releases.ubuntu.com/20.10/ubuntu-20.10-live-server-amd64.iso
 $ cd ..
 
-# DOWNLOAD EXTENSION PACK and place it in this directory, then run:
+  # DOWNLOAD EXTENSION PACK and place it in your current directory, then run:
 $ VBoxManage extpack install Oracle_VM_VirtualBox_Extension_Pack-x.x.xx.vbox-extpack
+  # This step only needs to be done once on the host, before you create your first VM
 
 $ VBoxManage createvm --name UBUNTU_20.10 --basefolder \
   /home/username/VirtualBox/Ubuntu/UBUNTU_20.10 --ostype Ubuntu_64 --default --register
@@ -38,7 +39,49 @@ $ VBoxManage storageattach UBUNTU_20.10 --storagectl "SATA" --port 0 --device 0 
 
 ### Remote into your VM to install the operating system
 
-Installing the Ubuntu operating system is out-of-scope, but if you're new to Headless VMs you may be wondering how you can get to the installation GUI in the first place in order to perform the installation.  The good news is it's pretty straightforward.  As was mentioned above, if you're installing VirtualBox for the first time you'll also need to ensure you're installing the appropriate version of the Extension Pack.  The extension pack is what contains the "vrde" functionality.  Since we turned this feature "on" in the above VBoxManage commands, by default when your VirtualBox virtual machine is started up it will open a socket on port 3389 in order to listen for an incoming connection from a "remote desktop" client.
+Installing the Ubuntu operating system is out-of-scope, however I should mention that the entire tutorial will ONLY use command-line tools, so while installing your operating system there will be no need to install any XWindows systems.  You will only need to remote in using remote desktop tools once for this installation process.
+
+If you're new to Headless VMs you may be wondering how you can get to the installation GUI in the first place in order to perform the installation.  The good news is it's pretty straightforward.  As was mentioned above, if you're installing VirtualBox for the first time you'll also need to ensure you're installing the appropriate version of the Extension Pack.  The extension pack is what contains the "vrde" functionality.  Since we turned this feature "on" in the above VBoxManage commands, by default when your VirtualBox virtual machine is started up it will open a socket on port 3389 in order to listen for an incoming connection from a "remote desktop" client.
 
 If your desktop is Windows, there is an app called "Remote Desktop Connection".  When you open this app you'll see a simple interface like this:
+
 ![Remote Desktop Connection screenshot](https://github.com/cameronjacobson/TechTutorials/raw/main/screenshots/php8_buildah/remote_desktop_connection.png)
+
+If your desktop is Linux, you could use something like [[Rdesktop|https://wiki.debian.org/Rdesktop]] or [[Remmina|https://ubuntu.com/tutorials/access-remote-desktop#1-overview]]
+
+The important thing for configuring these tools will be the IP address of your host machine, which will be specific to your environment, and the port#, which by default for everyone should be 3389.  Plug this data into the remote desktop application of your choice and you will be remoted into the virtual machine that we just finished setting up.
+
+The last step to this process, before you can remote in, is to start your VM.  You can do that with the following command:
+
+```
+$ VBoxManage startvm UBUNTU_20.10 --type headless
+```
+
+### Port-forwarding SSH for inbound SSH connections to your VM
+
+One thing that I find convenient is being able to SSH into my Virtual Machines from other machines.  .  In order to avoid any complex networking configuration, I find the easiest way to get SSH up-and-running on my VMs is via Port-Forwarding.  This is a feature built into the VBoxManage command provided by VirtualBox.
+
+This command should get port-forwarding up and running for you.  In order to run the following command you will need to know the IP address of your VM.  You can get that by running `$ ip addr` from the command prompt of your VM while you're remoted in.
+
+```
+# This is run on your HOST
+$ VBoxManage modifyvm "UBUNTU_20.10" --natpf1 "guestssh,tcp,{HOSTIP},{HOSTPORT},{GUESTIP},{GUESTPORT}"
+
+  EX:
+$ VBoxManage modifyvm "UBUNTU_20.10" --natpf1 "guestssh,tcp,192.168.5.10,2222,10.0.15.20,22"
+```
+
+### Set-up key-based SSH authentication on your VM
+
+While you're remoted into your VM you will need to take several steps in order to get your VM's sshd service configured appropriately.  I'm going to take time to go over this because I have worked on more projects than I'd like to admit where they weren't set up for using key-based authentication on their Linux machines.  It's so easy to setup, and so much more secure than password-based authentication, that we're going to go through all the steps here so hopefully many more organizations will begin doing this.  That, of course, depends on how many people end up reading this far :)
+
+VirtualBox DOES have a capability to allow clipboard pasting from a remote session into a VM window, but I have at times not been able to figure out why it's not working for me.  It probably can have a lot of different reasons, such as which VirtualBox extension pack you're running, which remote desktop software you're running, and perhaps even which OS you're installing, etc.  So I'm going to go through the more tedious process here.  Otherwise, if your clipboard can paste into your VM, you'll be able to skip the section titled "SSH Password Authentication" below.
+
+### SSH Password Authentication
+
+At this point your Ubuntu OS should be installed, and you should be remoted in at the command prompt.  If you did install an XWindows server, go ahead and open a console window.  Here, depending on the options you selected while installing your OS, you may find that the SSH daemon isn't installed yet.  Let's do that now.
+
+
+
+
+
