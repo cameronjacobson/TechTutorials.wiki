@@ -110,8 +110,8 @@ Once you have enabled Password Authentication, and have ssh'd into the VM, now i
 3. Copy the public Key of that public/private key pair from the HOST
 4. Paste the public key into the `authorized_keys` file on the VM.
 5. Open `/etc/ssh/sshd_config` in your text editor
- -- DISABLE password-based authentication
- -- ENABLE key-based authenticatio
+ * DISABLE password-based authentication
+ * ENABLE key-based authenticatio
 6. Save the file and restart your `sshd` service
 
 The following instructions require you to have a console open in both the VM (ssh session) and
