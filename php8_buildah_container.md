@@ -81,6 +81,13 @@ CONTAINER ID  BUILDER  IMAGE ID     IMAGE NAME                       CONTAINER N
 REPOSITORY                 TAG      IMAGE ID       CREATED          SIZE
 localhost/new-php8-image   latest   33ac7f456dc5   13 seconds ago   148 MB
 ```
+Ok, let's run it:
+```
+# podman run new-php8-image
+standard_init_linux.go:228: exec user process caused: no such file or directory
+```
+DOH!
+
 ### Troubleshoot issues (part 1)
 
 ### Add Strace to the container
