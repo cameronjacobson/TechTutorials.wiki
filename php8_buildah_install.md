@@ -8,7 +8,8 @@ Applications we'll be installing:
 1. [[Buildah|https://buildah.io/]]
 2. [[Podman|https://podman.io/]]
 3. [[Git|https://git-scm.com/]]
-3. [[PHP8|https://www.php.net/]]
+4. [[PHP8|https://www.php.net/]]
+5. PHP Dependencies
 
 We'll also need to install any dependencies of the above projects as well.  Luckily Buildah, Podman, and Git are already integrated with Ubuntu20.10's version of their package manager `apt`.
 
@@ -36,6 +37,11 @@ $ git clone https://github.com/php/php-src.git
 $ cd php-src
 $ git checkout PHP-8.0.8
   << Output Suppressed >>
+```
+### Install PHP Dependencies
+```
+sudo apt install -y pkg-config build-essential autoconf bison re2c \
+                    libxml2-dev libsqlite3-dev
 ```
 
 You could of course combine the above `sudo apt-get` commands as follows `sudo apt-get -y install buildah podman git`.  I'm just trying to be more explicit in the instructions.
