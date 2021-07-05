@@ -59,6 +59,7 @@ We're almost ready to try running our "Hello, World" program.  Here is the conte
 Let's make sure it works as expected:
 ```
 # $scratchmnt/bin/php helloworld.php
+Hello, World!
 ```
 Next we'll copy that file into our container:
 ```
