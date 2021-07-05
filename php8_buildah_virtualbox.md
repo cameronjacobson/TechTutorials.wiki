@@ -64,14 +64,14 @@ One thing that I find convenient is being able to SSH into my Virtual Machines f
 This command should get port-forwarding up and running for you.  In order to run the following command you will need to know the IP address of your VM.  You can get that by running `$ ip addr` from the command prompt of your VM while you're remoted in.
 
 ```
-# First stop your VM from the HOST machine:
+ # First stop your VM from the HOST machine:
 $ VBoxManage controlvm "UBUNTU_20.10" poweroff
-# This is run on your HOST
+ # This is run on your HOST
 $ VBoxManage modifyvm "UBUNTU_20.10" --natpf1 "guestssh,tcp,{HOSTIP},{HOSTPORT},{GUESTIP},{GUESTPORT}"
 
   EX:
 $ VBoxManage modifyvm "UBUNTU_20.10" --natpf1 "guestssh,tcp,192.168.5.10,2222,10.0.15.20,22"
-# Then start it back up again
+ # Then start it back up again
 $ VBoxManage startvm UBUNTU_20.10 --type headless
 ```
 
