@@ -30,7 +30,7 @@ $ VBoxManage modifyvm UBUNTU_20.10 --cpuexecutioncap 85
 $ VBoxManage modifyvm UBUNTU_20.10 --cpuhotplug on
 $ cd /home/username/VirtualBox/Ubuntu/UBUNTU_20.10
 $ VBoxManage createhd --filename "UBUNTU_20.10.vdi" --size 10000
-$ VBoxManage createmedium dvd --filename /home/someone/VirtualBox/UBUNTU_20.10/dvd --size 1000
+$ VBoxManage createmedium dvd --filename /home/username/VirtualBox/UBUNTU_20.10/dvd --size 1000
 $ VBoxManage storageattach UBUNTU_20.10 --storagectl "IDE" --port 0 --device 1 \
    --type dvddrive --medium /home/username/VirtualBox/Ubuntu/UBUNTU_20.10/dvd/ubuntu-20.10-live-server-amd64.iso
 $ VBoxManage storageattach UBUNTU_20.10 --storagectl "SATA" --port 0 --device 0 \
