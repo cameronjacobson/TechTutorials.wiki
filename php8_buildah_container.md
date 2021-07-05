@@ -146,7 +146,7 @@ NICE.  There are only a few shared objects.  It should be easy for us to test th
 /bin/strace: detach: waitpid(9): No child processes
 /bin/strace: Process 9 detached
 ```
-Looks like we're getting somewhere.  Strace is telling us something now that it's running, but it immediately exits with an error.  The important part of the error is the part that reads `PTRACE_TRACEME: Operation not permitted`.  What it's telling us is that the `PTRACE_TRACEME` operation (sent via the ptrace syscall) is not permitted.  A quick search online will show that there are a large number of request types that the kernel handles via the ptrace syscall.  This could get time-consuming if we had to list in our container's configuration EVERY ptrace request type that we wanted to allow.  The nice thing is this isn't necessary.  Linux has an abstraction above syscalls called "capabilities".  It is the `CAP_SYS_PTRACE` "capability" that the container runtime will be checking for, which should make it possible for us to enable strace in our container simply by whitelisting this capability inside our container's runtime.  Podman gives us the ability to specify (via configuration or via cli) which capabilities we want to allow our containerized processes to run.
+Looks like we're getting somewhere.  Strace is telling us something now that it's running, but it immediately exits with an error.  The important part of the error is the part that reads `PTRACE_TRACEME: Operation not permitted`.  What it's telling us is that the `PTRACE_TRACEME` operation (sent via the ptrace syscall) is not permitted.  A quick search online will show that there are a large number of request types that the kernel handles via the ptrace syscall.  This could get time-consuming if we had to list in our container's configuration EVERY ptrace request type that we wanted to allow.  The nice thing is this isn't necessary.  Linux has an abstraction separate from syscalls, since not all syscalls require a process to have "privileged" authorization, called "capabilities".  It is the `CAP_SYS_PTRACE` "capability" that the container runtime will be checking for since it's one of those sets of capabilities a process can have if it is run inside of a privileged process, which should make it possible for us to enable strace in our container simply by whitelisting this capability inside our container's runtime.  Podman gives us the ability to specify (via configuration or via cli) which capabilities we want to allow our containerized processes to run.
 
 A quick look at the `/etc/containers/containers.conf` configuration file shows us which capabilities Buildah would typically allow by default:
 ```
@@ -222,18 +222,18 @@ The most recent output from the container told us that it can't open the shared 
 ```
 It is!  Let's copy all of those shared objects into our container now like we did with `strace`.  Keep in mind that we already copied some when we were troubleshooting `strace`:
 ```
-# cp /lib/x86_64-linux-gnu/libresolv.so.2 $scratchmnt/lib/x86_64-linux-gnu/libresolv.so.2
-# cp /lib/x86_64-linux-gnu/libutil.so.1 $scratchmnt/lib/x86_64-linux-gnu/libutil.so.1
-# cp /lib/x86_64-linux-gnu/libm.so.6 $scratchmnt/lib/x86_64-linux-gnu/libm.so.6
-# cp /lib/x86_64-linux-gnu/libdl.so.2 $scratchmnt/lib/x86_64-linux-gnu/libdl.so.2
-# cp /lib/x86_64-linux-gnu/libxml2.so.2 $scratchmnt/lib/x86_64-linux-gnu/libxml2.so.2
-# cp /lib/x86_64-linux-gnu/libsqlite3.so.0 $scratchmnt/lib/x86_64-linux-gnu/libsqlite3.so.0
-# cp /lib/x86_64-linux-gnu/libicuuc.so.67 $scratchmnt/lib/x86_64-linux-gnu/libicuuc.so.67
-# cp /lib/x86_64-linux-gnu/libz.so.1 $scratchmnt/lib/x86_64-linux-gnu/libz.so.1
-# cp /lib/x86_64-linux-gnu/liblzma.so.5 $scratchmnt/lib/x86_64-linux-gnu/liblzma.so.5
-# cp /lib/x86_64-linux-gnu/libicudata.so.67 $scratchmnt/lib/x86_64-linux-gnu/libicudata.so.67
-# cp /lib/x86_64-linux-gnu/libstdc++.so.6 $scratchmnt/lib/x86_64-linux-gnu/libstdc++.so.6
-# cp /lib/x86_64-linux-gnu/libgcc_s.so.1 $scratchmnt/lib/x86_64-linux-gnu/libgcc_s.so.1
+# cp /lib/x86_64-linux-gnu/libresolv.so.2 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libutil.so.1 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libm.so.6 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libdl.so.2 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libxml2.so.2 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libsqlite3.so.0 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libicuuc.so.67 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libz.so.1 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/liblzma.so.5 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libicudata.so.67 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libstdc++.so.6 $scratchmnt/lib/x86_64-linux-gnu/
+# cp /lib/x86_64-linux-gnu/libgcc_s.so.1 $scratchmnt/lib/x86_64-linux-gnu/
 # buildah commit $newcontainer new-php8-image
 # podman run --cap-add=CAP_SYS_PTRACE new-php8-image
  ** Truncated Output **
