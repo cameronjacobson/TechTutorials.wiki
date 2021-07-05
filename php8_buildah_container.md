@@ -253,4 +253,4 @@ Looks like our container ran through completely in the last section.  Now let's 
 Hello, World!
 ```
 
-> Congratulations for getting this far!  Keep an eye out, I'm not sure how frequently I'll be doing it, but I hope to continue to write more as I think of interesting ways to talk about containers as well as other technology that I find interesting.
+> Congratulations for getting this far!  Keep an eye out, I'm not sure how frequently I'll be doing it, but I hope to continue to write more as I think of interesting ways to explore containers as well as other technology that I find interesting.
