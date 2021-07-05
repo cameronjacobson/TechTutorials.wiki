@@ -20,6 +20,7 @@ This step comes straight from the Buildah tutorial linked above:
 $ sudo -s
 # newcontainer=$(buildah from scratch)
 ```
+Notice the "from scratch" reference.  This, by definition, means we are starting with an empty container.
 ### Mount the container
 This step also comes straight from the Buildah tutorial:
 ```
