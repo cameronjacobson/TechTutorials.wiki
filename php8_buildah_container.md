@@ -139,6 +139,7 @@ NICE.  There are only a few shared objects.  It should be easy for us to test th
 # cp /lib/x86_64-linux-gnu/libpthread.so.0 $scratchmnt/lib/x86_64-linux-gnu/libpthread.so.0
 # mkdir $scratchmnt/lib64
 # cp /lib64/ld-linux-x86-64.so.2 $scratchmnt/lib64/ld-linux-x86-64.so.2
+# buildah commit $newcontainer new-php8-image
 # podman run new-php8-image
 /bin/strace: test_ptrace_get_syscall_info: PTRACE_TRACEME: Operation not permitted
 /bin/strace: ptrace(PTRACE_TRACEME, ...): Operation not permitted
@@ -189,7 +190,16 @@ CAP_KILL		1
 CAP_SYS_CHROOT		1
 ```
 ### Fix Strace issues
-
+We've already fixed part of the `strace` issue by copying shared objects used by the binary into the container directory structure.  Now we just have to run `strace` while enabling the `CAP_SYS_PTRACE` capability: 
+```
+# podman run --cap-add=CAP_SYS_PTRACE new-php8-image
+---------------- TRUNCATED OUTPUT --------------
+writev(2, [{iov_base="/bin/php", iov_len=8}, {iov_base=": ", iov_len=2}, {iov_base="error while loading shared libra"..., iov_len=36}, {iov_base=": ", iov_len=2}, {iov_base="libresolv.so.2", iov_len=14}, {iov_base=": ", iov_len=2}, {iov_base="cannot open shared object file", iov_len=30}, {iov_base=": ", iov_len=2}, {iov_base="No such file or directory", iov_len=25}, {iov_base="\n", iov_len=1}], 10/bin/php: error while loading shared libraries: libresolv.so.2: cannot open shared object file: No such file or directory
+) = 122
+exit_group(127)                         = ?
++++ exited with 127 +++
+```
+Now it's really starting to look like progress.  Once we added the `CAP_SYS_PTRACE` capability it allowed `strace` to output error info from the `php` binary.  Note the part where it says "error while loading shared libraries: libresolv.so.2.
 ### Fix PHP8 issues
 
 ### Deploy a "Hello World" app into our container
