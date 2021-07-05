@@ -162,7 +162,7 @@ $ sudo service sshd restart
 ```
 $ ssh -i ~/.ssh/other_key {HOST IP ADDRESS} -p 2222
 ```
-- OR you could always setup the remote host / ssh key mapping in the `~/.ssh/config` file.  In the below file, "Host" is referring to the address of the Host that you're logging INTO (ie. the machine that is "hosting" the VM).
+- OR you could always setup the remote host / ssh key mapping in the `~/.ssh/config` file.  In the below file, "Host" is referring to the address of the Host that you're logging INTO (ie. the machine that is "hosting" the VM, which will subsequently "port-forward" your connection to the VM because you're trying to ssh into port 2222).
 ```
 Host {HOST IP ADDRESS}
  IdentityFile ~/.ssh/other_key
