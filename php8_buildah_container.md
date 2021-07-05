@@ -16,11 +16,21 @@ Here is a basic outline of the steps we'll be taking:
 10. [[Run the "Hello World" app|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#run-the-hello-world-app]]
 
 ### Create a container
-
+This step comes straight from the Buildah tutorial linked above:
+```
+$ sudo -s
+# newcontainer=$(buildah from scratch)
+```
 ### Mount the container
-
+This step also comes straight from the Buildah tutorial:
+```
+# scratchmnt=$(buildah mount $newcontainer)
+```
 ### Install PHP8
-
+Here we're mostly going to be following the PHP installation instructions right on the php-src README.md file from GitHub.  The one difference being that we're going to set a value for a `configure` option called "prefix".  This thread on [[askubuntu.com|https://askubuntu.com/questions/891835/what-does-prefix-do-exactly-when-used-in-configure]] does a great job explaining what this will do.  More precisely, if you were to run `# echo $scratchmnt` that we ran in the step previously you'll notice that the value of that variable is in fact a DIRECTORY PATH.  That is the value we're going to use when setting our `--prefix` value.
+```
+cd /path/to/php-src
+```
 ### Troubleshoot issues (part 1)
 
 ### Add Strace to the container
