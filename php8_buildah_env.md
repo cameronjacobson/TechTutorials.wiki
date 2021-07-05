@@ -6,3 +6,5 @@ From my few attempts to get PHP8 source built on RedHat, I felt the steps were g
 
 1. [[VirtualBox (headless)|php8_buildah_virtualbox]].
 2. Nice to Have: Add more vm setup instructions (ie. KVM, qemu, etc)...
+
+> Next: [[Application Installation|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_install]]
