@@ -163,4 +163,4 @@ $ ssh -i ~/.ssh/other_key {HOST IP ADDRESS} -p 2222
 Host {HOST IP ADDRESS}
  IdentityFile ~/.ssh/other_key
 ```
-<div style="text-align:right;width:100%;">Next: [[Application Installation|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_install]]</div>
+> Next: [[Application Installation|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_install]]
