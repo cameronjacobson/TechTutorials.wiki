@@ -12,8 +12,7 @@ Here is a basic outline of the steps we'll be taking:
 6. [[Troubleshoot Strace (part 2)|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#troubleshoot-strace]]
 7. [[Fix Strace issues|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#fix-strace-issues]]
 8. [[Fix PHP8 issues|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#fix-php8-issues]]
-9. [[Deploy a "Hello World" app into our container|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#deploy-a-hello-world-app-into-our-container]]
-10. [[Run the "Hello World" app|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#run-the-hello-world-app]]
+9. [[Run the "Hello World" app|https://github.com/cameronjacobson/TechTutorials/wiki/php8_buildah_container#run-the-hello-world-app]]
 
 ### Create a container
 This step comes straight from the Buildah tutorial linked above:
@@ -201,8 +200,55 @@ exit_group(127)                         = ?
 ```
 Now it's really starting to look like progress.  Once we added the `CAP_SYS_PTRACE` capability it allowed `strace` to output error info from the `php` binary.  Note the part where it says "error while loading shared libraries: libresolv.so.2.
 ### Fix PHP8 issues
-
-### Deploy a "Hello World" app into our container
-
+The most recent output from the container told us that it can't open the shared object "libresolv.so.2".  Let's see if the `php` binary is linking to this shared object:
+```
+# ldd $scratchmnt/bin/php
+        linux-vdso.so.1 (0x00007fff3f5c6000)
+        libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007fcc5f275000)
+        libutil.so.1 => /lib/x86_64-linux-gnu/libutil.so.1 (0x00007fcc5f270000)
+        libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fcc5f121000)
+        libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007fcc5f11b000)
+        libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007fcc5ef6c000)
+        libsqlite3.so.0 => /lib/x86_64-linux-gnu/libsqlite3.so.0 (0x00007fcc5ee2d000)
+        libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fcc5ec41000)
+        /lib64/ld-linux-x86-64.so.2 (0x00007fcc604ba000)
+        libicuuc.so.67 => /lib/x86_64-linux-gnu/libicuuc.so.67 (0x00007fcc5ea55000)
+        libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007fcc5ea38000)
+        liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007fcc5ea0f000)
+        libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007fcc5e9ed000)
+        libicudata.so.67 => /lib/x86_64-linux-gnu/libicudata.so.67 (0x00007fcc5ced4000)
+        libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fcc5ccf0000)
+        libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fcc5ccd5000)
+```
+It is!  Let's copy all of those shared objects into our container now like we did with `strace`.  Keep in mind that we already copied some when we were troubleshooting `strace`:
+```
+# cp /lib/x86_64-linux-gnu/libresolv.so.2 $scratchmnt/lib/x86_64-linux-gnu/libresolv.so.2
+# cp /lib/x86_64-linux-gnu/libutil.so.1 $scratchmnt/lib/x86_64-linux-gnu/libutil.so.1
+# cp /lib/x86_64-linux-gnu/libm.so.6 $scratchmnt/lib/x86_64-linux-gnu/libm.so.6
+# cp /lib/x86_64-linux-gnu/libdl.so.2 $scratchmnt/lib/x86_64-linux-gnu/libdl.so.2
+# cp /lib/x86_64-linux-gnu/libxml2.so.2 $scratchmnt/lib/x86_64-linux-gnu/libxml2.so.2
+# cp /lib/x86_64-linux-gnu/libsqlite3.so.0 $scratchmnt/lib/x86_64-linux-gnu/libsqlite3.so.0
+# cp /lib/x86_64-linux-gnu/libicuuc.so.67 $scratchmnt/lib/x86_64-linux-gnu/libicuuc.so.67
+# cp /lib/x86_64-linux-gnu/libz.so.1 $scratchmnt/lib/x86_64-linux-gnu/libz.so.1
+# cp /lib/x86_64-linux-gnu/liblzma.so.5 $scratchmnt/lib/x86_64-linux-gnu/liblzma.so.5
+# cp /lib/x86_64-linux-gnu/libicudata.so.67 $scratchmnt/lib/x86_64-linux-gnu/libicudata.so.67
+# cp /lib/x86_64-linux-gnu/libstdc++.so.6 $scratchmnt/lib/x86_64-linux-gnu/libstdc++.so.6
+# cp /lib/x86_64-linux-gnu/libgcc_s.so.1 $scratchmnt/lib/x86_64-linux-gnu/libgcc_s.so.1
+# buildah commit $newcontainer new-php8-image
+# podman run --cap-add=CAP_SYS_PTRACE new-php8-image
+ ** Truncated Output **
++++ exited with 0 +++
+```
 ### Run the "Hello World" app.
+Notice how I never really suggested that we try to add the `CAP_SYS_PTRACE` capability to the container's runtime configuration.  Since we can add capabilities on an ad-hoc basis, especially when troubleshooting it's probably going to almost always be better to dynamically add the capability when you run the container from the command line.  If you take these kinds of precautions, if your container were to become compromised and you ended up allowing the `strace` binary to be shipped in a production container by accident, the runtime won't be able to execute it.  That's a very nice benefit to having the encapsulation and isolation that container runtimes provide.
+
+Looks like our container ran through completely in the last section.  Now let's fix our "entrypoint", commit the changes then re-run and see what we get!
+```
+# buildah config --cmd "/bin/php /helloworld.php" $newcontainer
+# rm $scratchmnt/bin/strace*
+# buildah commit $newcontainer new-php8-image
+<< Output Suppressed >>
+# podman run new-php8-image
+Hello, World!
+```
 
