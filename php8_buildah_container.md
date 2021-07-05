@@ -79,7 +79,7 @@ CONTAINER ID  BUILDER  IMAGE ID     IMAGE NAME                       CONTAINER N
 # buildah images
 REPOSITORY                 TAG      IMAGE ID       CREATED          SIZE
 localhost/new-php8-image   latest   33ac7f456dc5   13 seconds ago   148 MB
-``
+```
 ### Troubleshoot issues (part 1)
 
 ### Add Strace to the container
