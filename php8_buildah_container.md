@@ -66,7 +66,7 @@ Next we'll copy that file into our container:
 # ls $scratchmnt
 bin  helloworld.php  include  lib  php  var
 ```
-Now when we run our container, the container runtime needs to know what to run in order to initialize it:
+Now that we're about to run our container, the container runtime needs to be configured to know what to run inside the container in order to initialize it:
 ```
 # buildah config --cmd "/bin/php /helloworld.php" $newcontainer
 ```
