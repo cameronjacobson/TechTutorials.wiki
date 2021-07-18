@@ -34,7 +34,7 @@ $ VBoxManage createmedium dvd --filename /home/username/VirtualBox/UBUNTU_20.10/
 $ VBoxManage storageattach UBUNTU_20.10 --storagectl "IDE" --port 0 --device 1 \
    --type dvddrive --medium /home/username/VirtualBox/Ubuntu/UBUNTU_20.10/dvd/ubuntu-20.10-live-server-amd64.iso
 $ VBoxManage storageattach UBUNTU_20.10 --storagectl "SATA" --port 0 --device 0 \
-   --type hdd --medium /home/username/VirtualBox/Ubuntu/UBUNTU_20.10/UBUNTU_20.10.vdi
+   --type hdd --medium UBUNTU_20.10.vdi
 ```
 
 ### Remote into your VM to install the operating system
