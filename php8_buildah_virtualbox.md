@@ -157,6 +157,7 @@ $ sudo service sshd restart
 
 ### Other Considerations - SSH key-based authentication
 
+- I've included instructions for a more verbose set of instructions.  There is also a cli utility called "ssh-copy-id" which, now that you're familiar with what underlies this technology, will should make the above steps more concise.
 - If you're in an environment where you don't want to use your `id_rsa.pub` key, you can always name the file differently when prompted during the prompts from the `ssh-keygen` command.
 - If you decide to rename the file, when you `ssh` into the VM, you will need to explicitly name the file you're using as your key:
 ```
